@@ -1,2 +1,6 @@
 # Playwright, installed for the browser tests (see test/app.browser.test.mjs)
 node_modules/
+
+# The collected site (site/build.sh) and wrangler's local state
+_site/
+.wrangler/
