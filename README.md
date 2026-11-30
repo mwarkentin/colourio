@@ -80,10 +80,34 @@ Some state is simple enough to stay as it is:
 
 ## Deploying
 
-Every push to `master` deploys the site to GitHub Pages via
-`.github/workflows/pages.yml`. Only the files the page needs are published;
-add any new site files to the "Collect site files" step. You can also run the
+Every push to `master` builds the site with `site/build.sh` and deploys it
+twice: to `colourio-site`, a Cloudflare Worker with only static assets
+(`site/wrangler.toml`), through `.github/workflows/deploy.yml`, and to GitHub
+Pages through `.github/workflows/pages.yml`. Only the files the page needs are
+published; add any new site files to `site/build.sh`. You can also run either
 workflow by hand from the Actions tab.
+
+**Moving to Workers.** The site is moving from GitHub Pages to
+`colourio-site`, the way games.michaelwarkentin.com did. The Worker has no
+`workers.dev` address and answers only through a route on
+`colourio.michaelwarkentin.com`, which mwarkentin/infra makes along with the
+proxied DNS record (`worker_domains.tf`, `dns_michaelwarkentin.tf`). Keep
+`routes` out of `site/wrangler.toml`, so wrangler leaves that route alone.
+Once the route is live, Pages keeps deploying the same build behind it for a
+week or two, so moving back is one infra change: making the record DNS-only
+again. After that, `pages.yml` can go.
+
+Turning Pages off also ends GitHub's redirect from the old
+`mwarkentin.github.io/colourio/` links (see Address). Keep Pages on, with its
+custom domain, for as long as those links matter.
+
+To roll back a bad deploy without a new commit:
+
+```sh
+cd site
+npx wrangler@4.151.0 deployments list    # each version's message is its commit
+npx wrangler@4.151.0 rollback <version-id> --message "Back to <commit>"
+```
 
 The print upload Worker in `worker/` deploys separately, through
 `.github/workflows/worker.yml`; see [worker/README.md](worker/README.md).
@@ -92,8 +116,9 @@ The print upload Worker in `worker/` deploys separately, through
 
 colourio answers at `colourio.michaelwarkentin.com`. The domain is set in the
 repo's Settings → Pages (with a custom Actions workflow GitHub reads it there
-and ignores a `CNAME` file), and its DNS record, a DNS-only CNAME to
-`mwarkentin.github.io`, is in mwarkentin/infra (`dns_michaelwarkentin.tf`).
+and ignores a `CNAME` file), and its DNS record, a CNAME to
+`mwarkentin.github.io`, is in mwarkentin/infra (`dns_michaelwarkentin.tf`):
+DNS-only while Pages serves the site, proxied once the Worker does.
 GitHub redirects the old `mwarkentin.github.io/colourio/` links to it, query
 strings and `#fragments` included, so old share links still open.
 
@@ -118,7 +143,7 @@ up to date), and deletes it when the pull request closes.
   nothing about it lives in mwarkentin/infra.
 - **What's in it:** every top-level `.html`, `.js`, `.css`, `.jpg`,
   `.jpeg`, `.png`, `.svg` and `.webmanifest` file plus `samples/`, matched by pattern rather than by
-  `pages.yml`'s list, so new files appear without being added anywhere.
+  `site/build.sh`'s list, so new files appear without being added anywhere.
   `preview/mark.py` then points the link-preview tags at the preview, starts
   the title with "PR <number> · ", marks the page `noindex`, and adds a strip
   across the top linking to the pull request.
@@ -148,7 +173,7 @@ Android and iOS, where it opens without the browser's address bar. Its icons
 are drawn from `icon.svg`, the favicon's stripes: `icon-192.png`,
 `icon-512.png`, a maskable `icon-maskable-512.png` with the stripes inside
 the safe zone, and `apple-touch-icon.png` for iOS. If the stripes change,
-redraw the PNGs from the SVG and add any new file to `pages.yml`. There's no
+redraw the PNGs from the SVG and add any new file to `site/build.sh`. There's no
 service worker, so the app still needs a connection.
 
 ## Sharing

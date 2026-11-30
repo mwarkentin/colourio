@@ -1,0 +1,21 @@
+# The live site, colourio.michaelwarkentin.com, served as static assets by
+# the colourio-site Worker: _site/ as site/build.sh collects it, with no
+# code. The Deploy workflow (.github/workflows/deploy.yml) builds and deploys
+# it on every push to master. GitHub Pages deploys the same build too, as the
+# fallback for a week or two after the move. See "Deploying" in README.md.
+#
+# This is a Worker of its own, never colourio-preview (preview/wrangler.toml),
+# so no pull request's preview can ever become the live site.
+name = "colourio-site"
+compatibility_date = "2026-10-01"
+
+# No workers.dev address: the site answers only through a Workers route on
+# colourio.michaelwarkentin.com, made by OpenTofu in mwarkentin/infra. Keep
+# `routes` out of here, so wrangler leaves that route alone.
+workers_dev = false
+preview_urls = false
+
+# The same asset rules as the previews.
+[assets]
+directory = "../_site"
+html_handling = "auto-trailing-slash"

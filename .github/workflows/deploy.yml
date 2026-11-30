@@ -1,0 +1,51 @@
+name: Deploy site to Workers
+
+# The live site served as static assets by the colourio-site Worker
+# (site/wrangler.toml) instead of GitHub Pages. It builds _site/ exactly as
+# pages.yml does (site/build.sh) and runs `wrangler deploy`, on the same
+# pushes, with the same CLOUDFLARE_API_TOKEN secret and CLOUDFLARE_ACCOUNT_ID
+# variable as the prints Worker and the previews.
+#
+# A deploy alone makes nothing live: the Worker has no workers.dev address
+# and answers only through its route on colourio.michaelwarkentin.com, made
+# in mwarkentin/infra. pages.yml keeps deploying the same build for a week or
+# two after the move, so moving back is one DNS change. See "Deploying" in
+# README.md.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer push waits rather than cutting one off.
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: site
+      url: https://colourio.michaelwarkentin.com
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build site
+        run: ./site/build.sh
+      # The commit goes in the version's message, so `wrangler deployments
+      # list` and the dashboard say which build is live, and which to roll
+      # back to.
+      - name: Deploy
+        working-directory: site
+        run: npx --yes wrangler@4.151.0 deploy --message "$(git log -1 --format='%h %s' | cut -c1-100)"
