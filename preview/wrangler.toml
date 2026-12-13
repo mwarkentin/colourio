@@ -5,8 +5,8 @@
 # marks it as a preview, then runs `wrangler preview` here. See "Previews" in
 # README.md.
 #
-# This Worker is never deployed to production: the live site is GitHub
-# Pages. It has no code, only assets, so it needs no bindings or secrets, and
+# This Worker is never deployed to production: the live site is
+# colourio-site (site/wrangler.toml). It has no code, only assets, so it needs no bindings or secrets, and
 # nothing in mwarkentin/infra: `wrangler preview` makes it on first use, like
 # games-preview in mwarkentin/games.
 name = "colourio-preview"

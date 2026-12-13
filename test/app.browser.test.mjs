@@ -28,7 +28,8 @@ try {
   // Not installed: the tests below are skipped.
 }
 
-// Serves the repo the way GitHub Pages serves the site.
+// Serves the repo the way the live site is served: a path ending in / gets its
+// index.html.
 function serve() {
   const server = createServer(async (req, res) => {
     let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');

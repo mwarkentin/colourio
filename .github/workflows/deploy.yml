@@ -1,15 +1,12 @@
 name: Deploy site to Workers
 
-# The live site served as static assets by the colourio-site Worker
-# (site/wrangler.toml) instead of GitHub Pages. It builds _site/ exactly as
-# pages.yml does (site/build.sh) and runs `wrangler deploy`, on the same
-# pushes, with the same CLOUDFLARE_API_TOKEN secret and CLOUDFLARE_ACCOUNT_ID
-# variable as the prints Worker and the previews.
+# The live site, served as static assets by the colourio-site Worker
+# (site/wrangler.toml). It builds _site/ with site/build.sh and runs
+# `wrangler deploy`, with the same CLOUDFLARE_API_TOKEN secret and
+# CLOUDFLARE_ACCOUNT_ID variable as the prints Worker and the previews.
 #
-# A deploy alone makes nothing live: the Worker has no workers.dev address
-# and answers only through its route on colourio.michaelwarkentin.com, made
-# in mwarkentin/infra. pages.yml keeps deploying the same build for a week or
-# two after the move, so moving back is one DNS change. See "Deploying" in
+# The Worker has no workers.dev address and answers only through its route on
+# colourio.michaelwarkentin.com, made in mwarkentin/infra. See "Deploying" in
 # README.md.
 
 on:

@@ -29,12 +29,11 @@ Errors: 403 for an upload from a page not in ALLOWED_ORIGINS,
 ```
 
 **Checks.** Uploads must come from a page in `ALLOWED_ORIGINS`
-(`wrangler.toml`): colourio at colourio.michaelwarkentin.com, and at its old
-address on GitHub Pages while the move finishes, plus localhost for testing. The
-Worker checks the PNG's signature, header and end without decoding it, and
-refuses images larger than colourio ever makes. These stop other sites using
-it as free image hosting, not a determined script: an `Origin` header is easy
-to fake, which is what the rate limit is for.
+(`wrangler.toml`): colourio at colourio.michaelwarkentin.com, plus localhost
+for testing. The Worker checks the PNG's signature, header and end without
+decoding it, and refuses images larger than colourio ever makes. These stop
+other sites using it as free image hosting, not a determined script: an
+`Origin` header is easy to fake, which is what the rate limit is for.
 
 **Files** get random UUID names, so nobody can list or guess them, and are
 served as `image/png` with `nosniff`. They never change, so they're cached for
