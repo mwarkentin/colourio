@@ -1,8 +1,7 @@
 # The live site, colourio.michaelwarkentin.com, served as static assets by
 # the colourio-site Worker: _site/ as site/build.sh collects it, with no
 # code. The Deploy workflow (.github/workflows/deploy.yml) builds and deploys
-# it on every push to master. GitHub Pages deploys the same build too, as the
-# fallback for a week or two after the move. See "Deploying" in README.md.
+# it on every push to master. See "Deploying" in README.md.
 #
 # This is a Worker of its own, never colourio-preview (preview/wrangler.toml),
 # so no pull request's preview can ever become the live site.

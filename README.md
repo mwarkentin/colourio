@@ -81,25 +81,15 @@ Some state is simple enough to stay as it is:
 ## Deploying
 
 Every push to `master` builds the site with `site/build.sh` and deploys it
-twice: to `colourio-site`, a Cloudflare Worker with only static assets
-(`site/wrangler.toml`), through `.github/workflows/deploy.yml`, and to GitHub
-Pages through `.github/workflows/pages.yml`. Only the files the page needs are
-published; add any new site files to `site/build.sh`. You can also run either
-workflow by hand from the Actions tab.
+to `colourio-site`, a Cloudflare Worker with only static assets
+(`site/wrangler.toml`), through `.github/workflows/deploy.yml`. Only the files
+the page needs are published; add any new site files to `site/build.sh`. You
+can also run the workflow by hand from the Actions tab.
 
-**Moving to Workers.** The site is moving from GitHub Pages to
-`colourio-site`, the way games.michaelwarkentin.com did. The Worker has no
-`workers.dev` address and answers only through a route on
+The Worker has no `workers.dev` address and answers only through a route on
 `colourio.michaelwarkentin.com`, which mwarkentin/infra makes along with the
-proxied DNS record (`worker_domains.tf`, `dns_michaelwarkentin.tf`). Keep
-`routes` out of `site/wrangler.toml`, so wrangler leaves that route alone.
-Once the route is live, Pages keeps deploying the same build behind it for a
-week or two, so moving back is one infra change: making the record DNS-only
-again. After that, `pages.yml` can go.
-
-Turning Pages off also ends GitHub's redirect from the old
-`mwarkentin.github.io/colourio/` links (see Address). Keep Pages on, with its
-custom domain, for as long as those links matter.
+DNS record (`worker_domains.tf`, `dns_michaelwarkentin.tf`). Keep `routes` out
+of `site/wrangler.toml`, so wrangler leaves that route alone.
 
 To roll back a bad deploy without a new commit:
 
@@ -114,13 +104,11 @@ The print upload Worker in `worker/` deploys separately, through
 
 ### Address
 
-colourio answers at `colourio.michaelwarkentin.com`. The domain is set in the
-repo's Settings → Pages (with a custom Actions workflow GitHub reads it there
-and ignores a `CNAME` file), and its DNS record, a CNAME to
-`mwarkentin.github.io`, is in mwarkentin/infra (`dns_michaelwarkentin.tf`):
-DNS-only while Pages serves the site, proxied once the Worker does.
-GitHub redirects the old `mwarkentin.github.io/colourio/` links to it, query
-strings and `#fragments` included, so old share links still open.
+colourio answers at `colourio.michaelwarkentin.com`, through the
+`colourio-site` Worker's route (see Deploying). It used to be served by GitHub
+Pages at `mwarkentin.github.io/colourio/`, which redirected to the new address
+while Pages was on. With Pages turned off, links to that old address no longer
+open.
 
 The address appears in three places to change together if it moves again:
 the canonical link, `og:url` and `og:image` at the top of `index.html`

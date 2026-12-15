@@ -10,7 +10,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import worker from '../src/index.js';
 import { MAX_BYTES, handle, inspectPng } from '../src/prints.js';
 
-const ORIGIN = 'https://mwarkentin.github.io';
+const ORIGIN = 'https://colourio.michaelwarkentin.com';
 const BASE = 'https://colourio-prints.example.workers.dev';
 const FILE_URL = /^https:\/\/colourio-prints\.example\.workers\.dev\/v1\/prints\/[0-9a-f-]{36}\.png$/;
 
